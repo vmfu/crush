@@ -94,8 +94,10 @@ Evidence for every tick: [fork-checks.md](fork-checks.md).
    clean clone `task win7` reports the overlay verified, PE 6.1/6.1 for
    all four executables, the end-to-end suite green on both binaries, the
    zip with its `.sha256`.
-5. Lint: `.golangci.yml` excludes `win7/`; `go vet ./...` clean. Check:
-   the lint run's output for `internal/legacyconsole`.
+5. [x] Lint: `.golangci.yml` excludes `win7/`; `go vet ./...` clean for
+   the fork's packages, one finding in upstream's own code (fork
+   `ec7f3f778`). Check: the lint run's output for
+   `internal/legacyconsole`: 0 issues over the whole repository.
 6. Push to GitHub, `README.md` gets a Windows 7 section. Check: a clone
    from GitHub into a scratch directory passes task 4's check.
 7. Retire the kit: its remaining role (the active goal's probe and

@@ -80,3 +80,23 @@ retires the kit.
   during the builds (69 MB free); the scratch of the kit and the old
   snapshot build were removed and the build's work directory moved to C:
   for the checks (`-work`), the default stays under `win7/.build`.
+
+## Task 5: lint (fork commit ec7f3f778)
+
+- `.golangci.yml` excludes `win7/` from the linters
+  (`linters.exclusions.paths`); the formatter still formats it.
+- golangci-lint 2.16.0 built with go1.27.4 (installed into a scratch
+  GOBIN: the pre-installed 2.10.1 was built with go1.26 and refuses a
+  go 1.27.4 module); `env -u GOEXPERIMENT golangci-lint run
+  --path-mode=abs --config=.golangci.yml --timeout=10m` over the whole
+  repository: `0 issues`. The first run found four, all in
+  `internal/legacyconsole` (gofumpt's table layout, `exec.Command`
+  without a context in a test, an empty branch, staticcheck's
+  tagged-switch quickfix); fixed, tests still green on Windows.
+- `golangci-lint fmt --diff`: clean after gofumpt formatted
+  `win7/probe/main.go`; `scripts/check_log_capitalization.sh`: clean.
+- `go vet ./...`: one finding in upstream's own code
+  (`internal/csync/maps.go:166`, a lock passed by value), identical at
+  the tag (`git diff v1.0.0 -- internal/csync` is empty); vet is clean
+  for every package the fork touches, and for the backend under
+  `GOOS=linux` and `GOOS=darwin`.
