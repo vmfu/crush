@@ -101,7 +101,7 @@ Evidence for every tick: [fork-checks.md](fork-checks.md).
 6. [x] Push to GitHub, `README.md` gets a Windows 7 section (fork
    `f342d0500`, `f22a23637`, `5b806d7d5`). Check: a clone from GitHub
    into a scratch directory passes task 4's check.
-7. Retire the kit: its remaining role (the active goal's probe and
+7. [x] Retire the kit: its remaining role (the active goal's probe and
    checklist files) moves to the fork's `win7/docs/probe/`; the kit
    repository is archived. Check: nothing in the fork references the kit
    path; the watches of the active goal point at the fork.

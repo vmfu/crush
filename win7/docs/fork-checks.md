@@ -126,3 +126,16 @@ retires the kit.
   disk took 10 min 37 s, almost all of it the toolchain copy; the work
   directory keeps that copy, so a second build in the same clone is
   warm.
+
+## Task 7: the kit retired
+
+- `grep -rn "crush-win7/" win7/ README.md` in the fork finds nothing
+  but the fork's own folder; the kit's path is gone from the plan.
+- The kit repository keeps its history and the validated zip
+  `dist/crush-v1.0.0-win7.zip`; its README says it is retired and where
+  the work lives. No further commits.
+- The probe and the checklist from the workplace machine are expected in
+  the fork's `win7/docs/probe/`; the watches of the waiting kit goal
+  point there, and its plan and evidence are recorded in the fork's
+  `win7/docs/plan.md` and `checks.md` from now on (identical copies of
+  the kit's until the retirement).
