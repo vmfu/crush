@@ -111,6 +111,15 @@ source repository of Crush-compatible models, and you’re welcome to contribute
 
 <a href="https://github.com/charmbracelet/catwalk"><img width="174" height="174" alt="Catwalk Badge" src="https://github.com/user-attachments/assets/9e5bb360-218d-4f87-905c-3d8515fcab0a" /></a>
 
+## Windows 7
+
+This fork carries a backend that runs the terminal interface on the
+Windows 7 and 8 consoles, which speak neither VT input nor VT
+processing, and a build that produces binaries the Windows 7 loader
+accepts; on Windows 10 and later nothing changes. See
+[win7/README.md](win7/README.md) for the build (`task win7`), its
+guarantees, the switches and what is verified.
+
 ## Contributing
 
 See the
