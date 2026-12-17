@@ -18,7 +18,7 @@
 
 ## Facts
 
-- Today's kit (`F:/Projects/crush-win7`, 15 commits) is a sidecar: it
+- Today's kit (15 commits when this plan was written) is a sidecar: it
   exports Crush `v1.0.0` with `git archive`, applies a 113-line patch,
   wires its module in, builds with an overlaid Go 1.27.4 toolchain, lowers
   the PE version to 6.1, runs the end-to-end suite on both binaries and
@@ -98,8 +98,9 @@ Evidence for every tick: [fork-checks.md](fork-checks.md).
    the fork's packages, one finding in upstream's own code (fork
    `ec7f3f778`). Check: the lint run's output for
    `internal/legacyconsole`: 0 issues over the whole repository.
-6. Push to GitHub, `README.md` gets a Windows 7 section. Check: a clone
-   from GitHub into a scratch directory passes task 4's check.
+6. [x] Push to GitHub, `README.md` gets a Windows 7 section (fork
+   `f342d0500`, `f22a23637`, `5b806d7d5`). Check: a clone from GitHub
+   into a scratch directory passes task 4's check.
 7. Retire the kit: its remaining role (the active goal's probe and
    checklist files) moves to the fork's `win7/docs/probe/`; the kit
    repository is archived. Check: nothing in the fork references the kit

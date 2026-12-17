@@ -100,3 +100,29 @@ retires the kit.
   the tag (`git diff v1.0.0 -- internal/csync` is empty); vet is clean
   for every package the fork touches, and for the backend under
   `GOOS=linux` and `GOOS=darwin`.
+
+## Task 6: push to GitHub, README section (fork commits f342d0500, f22a23637, 5b806d7d5)
+
+- The fork `vmfu/crush` existed already (with the operator's
+  `feat/muse-mode` and `main`); the clone's remotes are `origin` =
+  `vmfu/crush`, `upstream` = `charmbracelet/crush`; only `win7` was
+  pushed. `README.md` gained a "Windows 7" section pointing at
+  `win7/README.md`.
+- First check from a GitHub clone hung for an hour: `git archive`,
+  streamed through a pipe, never exited after its last byte and the
+  build waited on it. The build now writes the archive to a file and
+  reads it afterwards (commit f22a23637). A second cosmetic fix
+  (5b806d7d5): a clone without tags names the kit `v0.0.0-<hash>-win7`.
+- The check, from a fresh `git clone --branch win7
+  https://github.com/vmfu/crush.git` (head f22a23637): `task win7` with
+  go-task 3.55.0: export in seconds, overlay verified, the four
+  executables at PE 6.1/6.1 in `MANIFEST.txt` (both Crush print
+  `f22a2363-win7+f22a236`, the version before the cosmetic fix), the
+  end-to-end suite green on both binaries (TUI 386 5.7 s, amd64
+  5.7 s), `crush-f22a2363-win7.zip` with its `.sha256`, `done in
+  1m11s`, the clone clean afterwards. The version fallback was then
+  exercised in the same clone at 5b806d7d5: `v0.0.0-5b806d7d-win7`.
+- An earlier detached run of the same tree (f342d0500) on a slow evening
+  disk took 10 min 37 s, almost all of it the toolchain copy; the work
+  directory keeps that copy, so a second build in the same clone is
+  warm.
