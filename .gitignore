@@ -55,3 +55,7 @@ completions/crush.*sh
 .prettierignore
 .task
 /docs-site
+
+# Windows 7 kit: scratch and output of task win7
+/win7/.build/
+/win7/dist/

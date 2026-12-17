@@ -1,0 +1,23 @@
+{
+  "disable_provider_auto_update": true,
+  "auto_lsp": false,
+  "providers": {
+    "llamacpp": {
+      "type": "openai-compat",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "api_key": "none",
+      "models": [
+        {
+          "id": "local-model",
+          "name": "Local model (llama.cpp)",
+          "context_window": 8192,
+          "default_max_tokens": 2048
+        }
+      ]
+    }
+  },
+  "models": {
+    "large": { "provider": "llamacpp", "model": "local-model" },
+    "small": { "provider": "llamacpp", "model": "local-model" }
+  }
+}

@@ -13,6 +13,13 @@ env:
   GOEXPERIMENT: greenteagc
 
 tasks:
+  win7:
+    desc: Build the Windows 7 kit (both architectures, probes, launcher, zip) into win7/dist
+    cmds:
+      - go run ./win7/build {{.CLI_ARGS}}
+    env:
+      GOEXPERIMENT: null
+
   lint:install:
     desc: Install golangci-lint
     cmds:
