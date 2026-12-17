@@ -30,6 +30,10 @@ linters:
     - ineffassign
     - unused
   exclusions:
+    # win7/ is the Windows 7 kit's build tooling, checked with go vet and
+    # its own tests; it does not follow the application's lint rules.
+    paths:
+      - win7/
     generated: lax
     presets:
       - common-false-positives

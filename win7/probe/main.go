@@ -266,9 +266,11 @@ func consoleSection() {
 
 	// Written through WriteConsoleW, the way the kit's TUI writer works: the
 	// line shows whether the console font draws Cyrillic and box drawing.
-	sample := []uint16{'P', 'r', 'i', 'v', 'e', 't', ' ', 0x041f, 0x0440, 0x0438, 0x0432, 0x0435, 0x0442,
+	sample := []uint16{
+		'P', 'r', 'i', 'v', 'e', 't', ' ', 0x041f, 0x0440, 0x0438, 0x0432, 0x0435, 0x0442,
 		' ', 0x2502, ' ', 0x250c, 0x2500, 0x2510, ' ', 0x251c, 0x2500, 0x2524, ' ', 0x2514, 0x2500, 0x2518,
-		' ', 0x25cf, ' ', 0x2713, ' ', 0x2192}
+		' ', 0x25cf, ' ', 0x2713, ' ', 0x2192,
+	}
 	var written uint32
 	if r, _, _ := procWriteConsoleW.Call(uintptr(out), uintptr(unsafe.Pointer(&sample[0])), uintptr(len(sample)), uintptr(unsafe.Pointer(&written)), 0); r == 0 {
 		info("font sample", "WriteConsoleW failed")

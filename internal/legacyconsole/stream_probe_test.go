@@ -4,6 +4,7 @@ package legacyconsole
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"os/exec"
 	"testing"
@@ -28,7 +29,7 @@ func TestStreamProbe(t *testing.T) {
 		{"console", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			cmd := exec.Command(os.Args[0], "-test.run=TestStreamProbe", "-test.v")
+			cmd := exec.CommandContext(context.Background(), os.Args[0], "-test.run=TestStreamProbe", "-test.v")
 			cmd.Env = append(os.Environ(), "LEGACY_STREAM_PROBE=1", "LEGACY_CONSOLE=force")
 			if tc.onConsole {
 				requireConsole(t)
@@ -46,7 +47,6 @@ func TestStreamProbe(t *testing.T) {
 				t.Cleanup(func() { inFile.Close(); outFile.Close() })
 				cmd.Stdin = inFile
 				cmd.Stdout = outFile
-			} else {
 			}
 			var piped bytes.Buffer
 			log, _ := os.CreateTemp(t.TempDir(), "probe-*.txt")

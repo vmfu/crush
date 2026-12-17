@@ -201,9 +201,10 @@ func (wr *Writer) Write(p []byte) (n int, err error) {
 				wr.escape(c)
 			}
 		case stString:
-			if c == 0x1b {
+			switch c {
+			case 0x1b:
 				wr.state = stStringEsc
-			} else if c == 0x07 {
+			case 0x07:
 				wr.state = stText
 			}
 		case stStringEsc:
@@ -815,10 +816,22 @@ func (wr *Writer) runOsc() {
 // cga is the legacy console palette in Win32 bit order (blue, green, red,
 // intensity): index 1 is blue, 4 is red.
 var cga = [16][3]int{
-	{0, 0, 0}, {0, 0, 170}, {0, 170, 0}, {0, 170, 170},
-	{170, 0, 0}, {170, 0, 170}, {170, 170, 0}, {170, 170, 170},
-	{85, 85, 85}, {85, 85, 255}, {85, 255, 85}, {85, 255, 255},
-	{255, 85, 85}, {255, 85, 255}, {255, 255, 85}, {255, 255, 255},
+	{0, 0, 0},
+	{0, 0, 170},
+	{0, 170, 0},
+	{0, 170, 170},
+	{170, 0, 0},
+	{170, 0, 170},
+	{170, 170, 0},
+	{170, 170, 170},
+	{85, 85, 85},
+	{85, 85, 255},
+	{85, 255, 85},
+	{85, 255, 255},
+	{255, 85, 85},
+	{255, 85, 255},
+	{255, 255, 85},
+	{255, 255, 255},
 }
 
 // xterm4 maps an xterm colour index (1 red, 2 green, 4 blue) to console bits
