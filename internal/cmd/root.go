@@ -32,6 +32,7 @@ import (
 	"github.com/charmbracelet/crush/internal/config"
 	"github.com/charmbracelet/crush/internal/db"
 	"github.com/charmbracelet/crush/internal/event"
+	"github.com/charmbracelet/crush/internal/legacyconsole"
 	"github.com/charmbracelet/crush/internal/lock"
 	crushlog "github.com/charmbracelet/crush/internal/log"
 	"github.com/charmbracelet/crush/internal/permission"
@@ -191,14 +192,38 @@ crush --continue
 		// Don't leak the errors to the TUI
 		browser.Stderr = nil
 		browser.Stdout = nil
-		program := tea.NewProgram(
-			model,
+		opts := []tea.ProgramOption{
 			tea.WithEnvironment(env),
 			tea.WithContext(cmd.Context()),
 			tea.WithFilter(inputFilter.Filter),
-		)
+		}
+		// Windows 7 console: the legacy backend speaks the console API for
+		// the terminal protocol.
+		legacy, legacyErr := legacyconsole.Open(os.Getenv)
+		if legacyErr != nil {
+			slog.Warn("Legacy console backend unavailable", "error", legacyErr)
+		}
+		if legacy != nil {
+			defer legacy.Close()
+			width, height := legacy.Size()
+			opts = append(opts,
+				tea.WithInput(legacy.Input()),
+				tea.WithOutput(legacy.Output()),
+				tea.WithWindowSize(width, height),
+				tea.WithColorProfile(colorprofile.ANSI),
+			)
+			lipgloss.Writer = &colorprofile.Writer{Forward: lipgloss.Writer.Forward, Profile: colorprofile.ANSI}
+		}
+		program := tea.NewProgram(model, opts...)
 		model.SetProgram(program)
 		go ws.Subscribe(program)
+		if legacy != nil {
+			go func() {
+				for size := range legacy.Resizes(cmd.Context()) {
+					program.Send(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+				}
+			}()
+		}
 
 		restoreStderr, err := detachStderr()
 		if err != nil {

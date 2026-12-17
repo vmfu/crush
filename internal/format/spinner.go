@@ -8,6 +8,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/crush/internal/legacyconsole"
 	"github.com/charmbracelet/crush/internal/ui/anim"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -55,7 +56,7 @@ func NewSpinner(ctx context.Context, cancel context.CancelFunc, animSettings ani
 		cancel: cancel,
 	}
 
-	p := tea.NewProgram(m, tea.WithOutput(os.Stderr), tea.WithContext(ctx))
+	p := tea.NewProgram(m, tea.WithOutput(legacyconsole.StreamOr(os.Getenv, os.Stderr)), tea.WithContext(ctx))
 
 	return &Spinner{
 		prog: p,

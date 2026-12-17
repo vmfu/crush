@@ -16,6 +16,7 @@ import (
 	"github.com/charmbracelet/crush/internal/event"
 	"github.com/charmbracelet/crush/internal/format"
 	"github.com/charmbracelet/crush/internal/herdr"
+	"github.com/charmbracelet/crush/internal/legacyconsole"
 	"github.com/charmbracelet/crush/internal/proto"
 	"github.com/charmbracelet/crush/internal/pubsub"
 	"github.com/charmbracelet/crush/internal/session"
@@ -176,7 +177,7 @@ crush run --continue "Follow up on your last response"
 			sessionID = sess.ID
 		}
 
-		return appWs.App().RunNonInteractive(ctx, os.Stdout, prompt, largeModel, smallModel, reasoningEffort, quiet || verbose, sessionID, useLast)
+		return appWs.App().RunNonInteractive(ctx, legacyconsole.StreamOr(os.Getenv, os.Stdout), prompt, largeModel, smallModel, reasoningEffort, quiet || verbose, sessionID, useLast)
 	},
 }
 
@@ -364,14 +365,14 @@ func runNonInteractive(
 
 	defer func() {
 		if progress && stderrTTY {
-			_, _ = fmt.Fprintf(os.Stderr, ansi.ResetProgressBar)
+			_, _ = fmt.Fprintf(legacyconsole.StreamOr(os.Getenv, os.Stderr), ansi.ResetProgressBar)
 		}
 		_, _ = fmt.Fprintln(os.Stdout)
 	}()
 
 	for {
 		if progress && stderrTTY {
-			_, _ = fmt.Fprintf(os.Stderr, ansi.SetIndeterminateProgressBar)
+			_, _ = fmt.Fprintf(legacyconsole.StreamOr(os.Getenv, os.Stderr), ansi.SetIndeterminateProgressBar)
 		}
 
 		select {
