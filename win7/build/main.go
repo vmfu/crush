@@ -245,7 +245,9 @@ func git(dir string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-// export writes the committed tree of ref into dst.
+// export writes the committed tree of ref into dst: git archive writes a
+// tar file first, which is read afterwards. Streaming the archive through
+// a pipe hung once, the git process never leaving after its last byte.
 func export(src, dst, ref string) error {
 	dst, err := filepath.Abs(dst)
 	if err != nil {
@@ -254,16 +256,19 @@ func export(src, dst, ref string) error {
 	if err := os.MkdirAll(dst, 0o755); err != nil {
 		return err
 	}
-	cmd := exec.Command("git", "-C", src, "archive", "--format=tar", ref)
+	tarPath := filepath.Join(filepath.Dir(dst), "export.tar")
+	cmd := exec.Command("git", "-C", src, "archive", "--format=tar", "-o", tarPath, ref)
 	cmd.Stderr = os.Stderr
-	r, err := cmd.StdoutPipe()
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("git archive %s: %w", ref, err)
+	}
+	defer os.Remove(tarPath)
+	f, err := os.Open(tarPath)
 	if err != nil {
 		return err
 	}
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	tr := tar.NewReader(r)
+	defer f.Close()
+	tr := tar.NewReader(f)
 	for {
 		hdr, err := tr.Next()
 		if err == io.EOF {
@@ -298,7 +303,7 @@ func export(src, dst, ref string) error {
 			}
 		}
 	}
-	return cmd.Wait()
+	return nil
 }
 
 // copyTree copies the files under src into dst, creating directories; batch
