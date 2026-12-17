@@ -1,8 +1,8 @@
 # Checks: what was run for each fork-plan task
 
-Evidence for the ticks in [fork-plan.md](fork-plan.md). Until task 4
-moves the documents into the fork's `win7/docs/`, this file lives in the
-kit; it moves with them.
+Evidence for the ticks in [fork-plan.md](fork-plan.md). The file lives
+in the kit and in the fork's `win7/docs/`, kept identical until task 7
+retires the kit.
 
 ## Task 1: clone upstream, branch win7 at v1.0.0
 
@@ -38,8 +38,8 @@ kit; it moves with them.
   in the import blocks and the fork's own path
   (`github.com/charmbracelet/crush/internal/legacyconsole`); lipgloss's
   writer keeps its forward target and only takes the ANSI profile.
-  `internal/cmd/root.go` +31/-3, `internal/cmd/run.go` +4/-3,
-  `internal/format/spinner.go` +2/-1.
+  `internal/cmd/root.go` +28/-3, `internal/cmd/run.go` +4/-3,
+  `internal/format/spinner.go` +2/-1 (`git show --numstat`).
 - `go build ./...`: windows (amd64), linux (amd64, CGO off), darwin
   (arm64, CGO off) all clean; `go vet` of `internal/cmd` and
   `internal/format` clean.
