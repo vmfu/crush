@@ -61,6 +61,12 @@ in [checks.md](checks.md) and [fork-checks.md](fork-checks.md).
 - **Building inside a repository stamps VCS information into the binary.**
   Go turns it into a pseudo-version and a program may prefer it over the
   ldflags (Crush does); a reproducible build passes `-buildvcs=false`.
+## Builds
+
+- **The final HEAD is built end to end, with the tests, before it is
+  called done.** A one-line version change after the checked build made
+  the tagless clone's version string (the shipped path) one the tests
+  had never run; a version form is a code path.
 - **A full disk fails a build late and in strange places.** Two toolchain
   copies and scratch exports filled the last gigabytes; the build's work
   directory is a flag, and the checks ran from C:.

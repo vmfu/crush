@@ -122,15 +122,30 @@ retires the kit.
   5.7 s), `crush-f22a2363-win7.zip` with its `.sha256`, `done in
   1m11s`, the clone clean afterwards. The version fallback was then
   exercised in the same clone at 5b806d7d5: `v0.0.0-5b806d7d-win7`.
-- An earlier detached run of the same tree (f342d0500) on a slow evening
+## Task 6: the final head built from GitHub
+
+- The final head dd1906b2b (13 commits over `v1.0.0`: four code, one
+  README, two build fixes, six docs) was then built the same way from a
+  fresh `git clone --branch win7` (a clone without tags, so the
+  `v0.0.0-<hash>` version is the shipped path): `task win7` reported the
+  overlay verified, the four executables at PE 6.1/6.1 in
+  `MANIFEST.txt`, both Crush printing `v0.0.0-dd1906b2-win7+dd1906b`,
+  the end-to-end suite green on both binaries (TUI 386 5.7 s, amd64
+  5.7 s: the pre-release form of the version does not disturb the first
+  Ctrl+C), `crush-v0.0.0-dd1906b2-win7.zip` with its `.sha256`
+  (f0c5a0ad...), `done in 1m14s`, the clone clean.
+- An earlier detached run of the tree at f342d0500 on a slow evening
   disk took 10 min 37 s, almost all of it the toolchain copy; the work
   directory keeps that copy, so a second build in the same clone is
   warm.
 
 ## Task 7: the kit retired
 
-- `grep -rn "crush-win7/" win7/ README.md` in the fork finds nothing
-  but the fork's own folder; the kit's path is gone from the plan.
+- `git grep -n "crush-win7/" -- win7 README.md` in the fork: no code,
+  Taskfile or README reference; the two hits are the grep command's own
+  line in this file and one historical mention of the kit's old import
+  path `crush-win7/legacyconsole` in `checks.md` (task 6 of the first
+  plan), kept as evidence; the kit's folder path is gone from the plan.
 - The kit repository keeps its history and the validated zip
   `dist/crush-v1.0.0-win7.zip`; its README says it is retired and where
   the work lives. No further commits.
