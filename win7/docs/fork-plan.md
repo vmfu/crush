@@ -89,10 +89,11 @@ Evidence for every tick: [fork-checks.md](fork-checks.md).
    for windows, linux, darwin; upstream tests of the touched packages
    green; the end-to-end TUI and run tests green against a build of the
    fork.
-4. Commit 3: `win7/` tooling and files; the build reads the fork itself,
-   no patches, no module wiring. Check: from a clean clone `task win7`
-   reports the overlay verified, PE 6.1/6.1 for all four executables, the
-   end-to-end suite green on both binaries, the zip with its `.sha256`.
+4. [x] Commit 3: `win7/` tooling and files; the build reads the fork
+   itself, no patches, no module wiring (fork `2d687a138`). Check: from a
+   clean clone `task win7` reports the overlay verified, PE 6.1/6.1 for
+   all four executables, the end-to-end suite green on both binaries, the
+   zip with its `.sha256`.
 5. Lint: `.golangci.yml` excludes `win7/`; `go vet ./...` clean. Check:
    the lint run's output for `internal/legacyconsole`.
 6. Push to GitHub, `README.md` gets a Windows 7 section. Check: a clone

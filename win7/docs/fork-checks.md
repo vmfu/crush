@@ -51,3 +51,32 @@ kit; it moves with them.
   tests: TUI starts and quits with exit code 0 (6.2 s), the fake-server
   run passes on the console and redirected (25 bytes, no ESC), the
   alternate screen leaves nothing after exit.
+
+## Task 4: commit 3, win7/ tooling and files (fork commit 2d687a138)
+
+- `win7/` holds the pipeline (`build`), the runtime overlay
+  (`toolchain`), the PE fix (`fixpe`), the end-to-end tests
+  (`crushtest`), the probe (`probe`), the shipped files (`kit`) and the
+  documents (`docs`); `task win7` runs `go run ./win7/build` with the
+  default experiments; `win7/.build` and `win7/dist` are ignored by
+  git. The build exports the fork's own committed tree; patches and the
+  module wiring are gone; a Crush without the backend's import path is
+  refused.
+- In the fork, `go run ./win7/build`: overlay verified, both Crush
+  architectures and both probes built, PE 6.1/6.1, the manifest, the
+  zip (69.5 MB), the end-to-end suite green on both binaries,
+  `done in 1m41s`.
+- The check from a clean clone (`git clone --branch win7` into a scratch
+  directory, `task win7` with go-task 3.55.0): `overlay verified`, the
+  suite green on both binaries (TUI 386 6.0 s, amd64 5.8 s), the zip
+  with its `.sha256`, `done in 1m30s`, the clone still clean, both
+  executables printing `v1.0.0-3-g2d687a138-win7+2d687a1`.
+- Findings of this task: building inside the repository stamped VCS
+  information into the binary, Go turned it into the pseudo-version
+  `v1.0.1-0.20261217173648-...`, and Crush prefers the build info's
+  version over the ldflags' one, which made the interface show "This is
+  a development version" and swallow the first Ctrl+C in the clean-clone
+  run; the build now passes `-buildvcs=false`. The F: disk ran full
+  during the builds (69 MB free); the scratch of the kit and the old
+  snapshot build were removed and the build's work directory moved to C:
+  for the checks (`-work`), the default stays under `win7/.build`.
