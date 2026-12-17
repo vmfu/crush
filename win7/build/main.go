@@ -108,7 +108,8 @@ func run(root, ref, out, work string, probeArch, crushArch []string, e2e bool, s
 	if err != nil {
 		return err
 	}
-	if describe == commit[:7] {
+	if !strings.HasPrefix(describe, "v") {
+		// No tag reachable (a clone without tags): the conventional form.
 		describe = "v0.0.0-" + describe
 	}
 	version := describe + "-win7+" + commit[:7]
