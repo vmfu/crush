@@ -169,3 +169,63 @@ func testTUIStartsAndQuits(t *testing.T, exe string) {
 		t.Fatal("the exit banner is not on the user's own buffer")
 	}
 }
+
+// TestTUIONAModernConsole: where the console accepts VT modes, or the
+// backend is switched off, the interface runs the program's own terminal
+// path and the backend stays out: it is opened, reports a modern console
+// and never attaches.
+func TestTUIOnAModernConsole(t *testing.T) {
+	for _, exe := range crushBinaries(t) {
+		for _, mode := range []string{"off", ""} {
+			name := archName(exe) + "/mode=" + mode
+			if mode == "" {
+				name = archName(exe) + "/mode=auto"
+			}
+			t.Run(name, func(t *testing.T) { testTUIOnAModernConsole(t, exe, mode) })
+		}
+	}
+}
+
+func testTUIOnAModernConsole(t *testing.T, exe, mode string) {
+	ownConsole(t, 100, 30)
+	dir := t.TempDir()
+	cmd, exited, _ := startCrushMode(t, exe, dir, "http://127.0.0.1:8080/v1", mode, true)
+	screenCh := make(chan []string, 1)
+	go func() { screenCh <- waitForScreen(t, 60*time.Second, looksLikeTUI) }()
+	select {
+	case screen := <-screenCh:
+		if !looksLikeTUI(screen) {
+			dumpScreen(t, screen)
+			t.Fatal("the TUI never drew its screen on the modern console")
+		}
+	case err := <-exited:
+		dumpScreen(t, mustScreen(t))
+		t.Fatalf("crush exited before drawing the TUI: %v", err)
+	}
+	// Two presses, as in the legacy test: the first may only dismiss a
+	// notice.
+	if err := legacyconsole.SendKey('C', 0x03, leftCtrl); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-exited:
+	case <-time.After(5 * time.Second):
+		if err := legacyconsole.SendKey('C', 0x03, leftCtrl); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := waitExit(t, cmd, exited, 20*time.Second); err != nil {
+		t.Fatalf("on the modern console: %v", err)
+	}
+	log, err := os.ReadFile(filepath.Join(dir, "legacy-console.log"))
+	if err != nil {
+		t.Fatalf("the backend was not even consulted: %v", err)
+	}
+	text := string(log)
+	if !strings.Contains(text, "console mode modern") {
+		t.Fatalf("detection did not report a modern console:\n%s", text)
+	}
+	if strings.Contains(text, "attach:") || strings.Contains(text, "restore:") {
+		t.Fatalf("the backend attached on a modern console:\n%s", text)
+	}
+}

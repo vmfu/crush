@@ -86,11 +86,23 @@ func archName(exe string) string {
 // stderr captured. It returns the command and its exit channel.
 func startCrush(t *testing.T, exe, dir, baseURL string, onConsole bool, args ...string) (*exec.Cmd, chan error, *bytes.Buffer) {
 	t.Helper()
+	return startCrushMode(t, exe, dir, baseURL, "force", onConsole, args...)
+}
+
+// startCrushMode is startCrush with the console mode the program sees:
+// "force" for the backend, "off" for the program's own VT path, "" for
+// detection.
+func startCrushMode(t *testing.T, exe, dir, baseURL, consoleMode string, onConsole bool, args ...string) (*exec.Cmd, chan error, *bytes.Buffer) {
+	t.Helper()
 	configDir, data := templateConfig(t, dir, baseURL)
 	cmd := exec.Command(exe, args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(),
-		"LEGACY_CONSOLE=force",
+	if consoleMode == "" {
+		cmd.Env = append(os.Environ(), "LEGACY_CONSOLE=")
+	} else {
+		cmd.Env = append(os.Environ(), "LEGACY_CONSOLE="+consoleMode)
+	}
+	cmd.Env = append(cmd.Env,
 		legacyconsole.LogVar+"="+filepath.Join(dir, "legacy-console.log"),
 		"CRUSH_GLOBAL_CONFIG="+configDir,
 		"CRUSH_GLOBAL_DATA="+data,
